@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <title>Профиль — SubHub</title>
+    <meta charset="UTF-8">
+    <!-- PROTECTED: meta type -->
+    <meta name="type" value="app" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:title" content="Профиль — SubHub">
+    <meta property="og:description" content="Раздел «Профиль» мобильного приложения управления подписками: друзья, достижения, приватность и финансы.">
+    <meta property="og:type" content="website">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #f5f4f0;
+            --surface: #ffffff;
+            --ink: #15140f;
+            --ink-2: #5a584f;
+            --ink-3: #9c9a8f;
+            --line: #ebe9e2;
+            --accent: #ff5b1f;
+            --accent-soft: #ffe8df;
+            --good: #1f8a4c;
+            --good-soft: #e3f5ea;
+            --warn: #c98a00;
+        }
+        html, body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #1a1815;
+            color: var(--ink);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 24px 0;
+        }
+        .phone {
+            width: 100%;
+            max-width: 412px;
+            min-height: 860px;
+            background: var(--bg);
+            border-radius: 36px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+        }
+        @media (max-width: 440px) {
+            body { padding: 0; background: var(--bg); }
+            .phone { border-radius: 0; box-shadow: none; min-height: 100vh; }
+        }
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 24px 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .status-bar .right i { margin-left: 6px; }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 20px 12px;
+        }
+        .top-bar h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .icon-btn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            color: var(--ink);
+            font-size: 15px;
+            transition: transform .15s ease, background .15s;
+        }
+        .icon-btn:hover { background: #faf9f5; }
+        .icon-btn:active { transform: scale(0.94); }
+
+        .scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 16px 100px;
+        }
+        .scroll::-webkit-scrollbar { display: none; }
+
+        .card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 12px;
+        }
+        .card h2 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .card h2 .link {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--accent);
+            cursor: pointer;
+        }
+        .muted { color: var(--ink-2); font-size: 13px; }
+        .micro { color: var(--ink-3); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+
+        /* HEADER */
+        .profile-head {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 24px 20px 20px;
+            margin-bottom: 12px;
+        }
+        .head-top { display: flex; align-items: center; gap: 16px; }
+        .avatar {
+            width: 72px; height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff5b1f, #ffb288);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .avatar .edit-pill {
+            position: absolute;
+            bottom: -2px; right: -2px;
+            width: 26px; height: 26px;
+            background: var(--ink);
+            color: white;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px;
+            border: 2px solid var(--surface);
+        }
+        .head-info { flex: 1; min-width: 0; }
+        .name-row {
+            display: flex; align-items: center; gap: 8px;
+            cursor: pointer;
+        }
+        .name-row .name {
+            font-size: 19px; font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .name-row i { color: var(--ink-3); font-size: 12px; }
+        .email-row {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 13px; color: var(--ink-2);
+            margin-top: 2px;
+        }
+        .verified { color: var(--good); font-size: 11px; }
+        .bday-row {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; color: var(--ink-2);
+            margin-top: 6px;
+            cursor: pointer;
+            background: #faf9f5;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .bday-row i { color: var(--accent); }
+
+        .level-row {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            cursor: pointer;
+        }
+        .level-info .lvl-title { font-size: 14px; font-weight: 600; }
+        .level-info .lvl-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+        .points {
+            text-align: right;
+        }
+        .points .num {
+            font-size: 22px; font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+        }
+        .points .lbl { font-size: 11px; color: var(--ink-3); }
+
+        .progress {
+            height: 6px;
+            background: var(--line);
+            border-radius: 100px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+        .progress > div {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #ff8e5e);
+            border-radius: 100px;
+        }
+        .progress-meta {
+            display: flex; justify-content: space-between;
+            font-size: 11px; color: var(--ink-3);
+            margin-top: 6px;
+        }
+
+        .head-actions {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-top: 16px;
+        }
+        .btn {
+            padding: 12px;
+            border-radius: 14px;
+            font-size: 13px; font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: transform .12s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--ink); color: white; }
+        .btn-secondary { background: var(--accent-soft); color: var(--accent); }
+        .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+
+        .counters {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-top: 12px;
+        }
+        .counter {
+            background: #faf9f5;
+            border-radius: 14px;
+            padding: 12px;
+            display: flex; align-items: center; gap: 10px;
+            cursor: pointer;
+        }
+        .counter i { color: var(--ink-2); font-size: 14px; }
+        .counter .num { font-size: 16px; font-weight: 700; }
+        .counter .lbl { font-size: 11px; color: var(--ink-3); }
+
+        /* PRIVACY */
+        .priv-row {
+            margin-top: 16px;
+        }
+        .priv-row .priv-title {
+            font-size: 13px; font-weight: 500; color: var(--ink-2);
+            margin-bottom: 8px;
+        }
+        .seg {
+            display: grid; grid-template-columns: 1fr 1fr 1fr;
+            background: #faf9f5;
+            border-radius: 12px;
+            padding: 4px;
+            gap: 2px;
+        }
+        .seg button {
+            background: transparent;
+            border: none;
+            padding: 8px 4px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--ink-2);
+            border-radius: 9px;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .seg button.active {
+            background: var(--surface);
+            color: var(--ink);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            font-weight: 600;
+        }
+        .seg button i { font-size: 10px; }
+
+        .toggle-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 0;
+        }
+        .toggle-row + .toggle-row { border-top: 1px solid var(--line); }
+        .toggle-row .lbl { font-size: 14px; }
+        .toggle-row .sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+        .switch {
+            width: 44px; height: 26px;
+            background: var(--line);
+            border-radius: 100px;
+            position: relative;
+            cursor: pointer;
+            transition: background .2s;
+            flex-shrink: 0;
+        }
+        .switch.on { background: var(--ink); }
+        .switch::after {
+            content: '';
+            position: absolute;
+            top: 3px; left: 3px;
+            width: 20px; height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform .2s;
+        }
+        .switch.on::after { transform: translateX(18px); }
+
+        /* SUBSCRIPTIONS */
+        .sub-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 0;
+            cursor: pointer;
+        }
+        .sub-item + .sub-item { border-top: 1px solid var(--line); }
+        .sub-icon {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .sub-info { flex: 1; min-width: 0; }
+        .sub-info .nm { font-size: 14px; font-weight: 600; }
+        .sub-info .dt { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+        .sub-amt { font-size: 14px; font-weight: 600; }
+        .sub-vis {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: #faf9f5;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px;
+            color: var(--ink-2);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* ACHIEVEMENTS */
+        .ach-scroll {
+            display: flex; gap: 12px;
+            overflow-x: auto;
+            margin: 14px -20px 0;
+            padding: 0 20px 4px;
+        }
+        .ach-scroll::-webkit-scrollbar { display: none; }
+        .ach {
+            flex-shrink: 0;
+            width: 76px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .ach .ach-ic {
+            width: 64px; height: 64px;
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            color: white;
+            margin: 0 auto 6px;
+        }
+        .ach .ach-nm { font-size: 11px; color: var(--ink-2); line-height: 1.3; }
+
+        .challenge {
+            margin-top: 16px;
+            padding: 14px;
+            background: linear-gradient(135deg, #15140f, #2a2620);
+            border-radius: 16px;
+            color: white;
+            cursor: pointer;
+        }
+        .challenge .ch-top {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 11px;
+            color: #ffb288;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+        }
+        .challenge .ch-name {
+            font-size: 15px; font-weight: 600;
+            margin-top: 6px;
+        }
+        .challenge .ch-prog {
+            height: 6px; background: rgba(255,255,255,0.15);
+            border-radius: 100px;
+            margin-top: 12px; overflow: hidden;
+        }
+        .challenge .ch-prog > div {
+            height: 100%; width: 65%;
+            background: var(--accent);
+            border-radius: 100px;
+        }
+        .challenge .ch-meta {
+            display: flex; justify-content: space-between;
+            font-size: 11px;
+            color: rgba(255,255,255,0.6);
+            margin-top: 8px;
+        }
+
+        /* FRIENDS strip */
+        .friends-strip {
+            display: flex; gap: 10px;
+            overflow-x: auto;
+            margin: 14px -20px 0;
+            padding: 0 20px 4px;
+        }
+        .friends-strip::-webkit-scrollbar { display: none; }
+        .fr {
+            flex-shrink: 0;
+            width: 64px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .fr .fr-av {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 17px;
+            margin: 0 auto 6px;
+        }
+        .fr .fr-nm { font-size: 11px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* FINANCE */
+        .fin-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-top: 14px;
+        }
+        .fin-tile {
+            background: #faf9f5;
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .fin-tile .lbl { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+        .fin-tile .val { font-size: 18px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
+        .fin-tile.green { background: var(--good-soft); }
+        .fin-tile.green .val { color: var(--good); }
+        .budget-warn {
+            margin-top: 10px;
+            background: #fff4dc;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex; align-items: center; gap: 10px;
+            font-size: 13px;
+        }
+        .budget-warn i { color: var(--warn); }
+
+        /* REFERRAL */
+        .ref-code {
+            background: #faf9f5;
+            border-radius: 14px;
+            padding: 14px;
+            display: flex; align-items: center; justify-content: space-between;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+        .ref-code .code-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 17px; font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .ref-stats {
+            display: grid; grid-template-columns: repeat(3,1fr); gap: 8px;
+            margin-top: 12px;
+        }
+        .ref-stat { text-align: center; padding: 12px 6px; background: #faf9f5; border-radius: 12px; }
+        .ref-stat .num { font-size: 18px; font-weight: 700; }
+        .ref-stat .lbl { font-size: 10px; color: var(--ink-3); margin-top: 4px; }
+
+        /* SETTINGS list */
+        .setting {
+            display: flex; align-items: center; gap: 14px;
+            padding: 14px 0;
+            cursor: pointer;
+        }
+        .setting + .setting { border-top: 1px solid var(--line); }
+        .setting .s-ic {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            background: #faf9f5;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--ink);
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .setting .s-tx { flex: 1; }
+        .setting .s-tx .nm { font-size: 14px; font-weight: 500; }
+        .setting .s-tx .sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+        .setting > i.chev { color: var(--ink-3); font-size: 12px; }
+        .setting .danger .nm { color: #c0392b; }
+
+        /* NAV */
+        .tabbar {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--line);
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            padding: 10px 8px 18px;
+        }
+        .tab {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            padding: 6px;
+            cursor: pointer;
+            color: var(--ink-3);
+            font-size: 10px;
+            font-weight: 500;
+        }
+        .tab i { font-size: 17px; }
+        .tab.active { color: var(--ink); }
+        .tab.active i { color: var(--accent); }
+
+        /* SCREENS */
+        .screen { display: none; flex-direction: column; flex: 1; min-height: 0; }
+        .screen.active { display: flex; }
+
+        /* Sub-screen header */
+        .sub-header {
+            display: flex; align-items: center; gap: 12px;
+            padding: 8px 20px 14px;
+        }
+        .sub-header h1 {
+            font-size: 19px; font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .sub-header .sub-sub { font-size: 12px; color: var(--ink-3); }
+
+        /* Tabs (friend list) */
+        .seg-tabs {
+            display: flex;
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 4px;
+            margin: 0 0 12px;
+            gap: 4px;
+        }
+        .seg-tabs button {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink-2);
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .seg-tabs button.active {
+            background: var(--ink);
+            color: white;
+            font-weight: 600;
+        }
+        .seg-tabs button .badge {
+            background: var(--accent);
+            color: white;
+            border-radius: 100px;
+            padding: 1px 6px;
+            font-size: 10px;
+            margin-left: 4px;
+        }
+
+        .friend-card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 8px;
+        }
+        .friend-card .av {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .friend-card .info { flex: 1; min-width: 0; cursor: pointer; }
+        .friend-card .nm { font-size: 14px; font-weight: 600; }
+        .friend-card .meta { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+        .pill-btn {
+            padding: 8px 12px;
+            border-radius: 100px;
+            border: 1px solid var(--line);
+            background: transparent;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .pill-btn.primary { background: var(--ink); color: white; border-color: var(--ink); }
+        .pill-btn.accent { background: var(--accent); color: white; border-color: var(--accent); }
+
+        /* Achievement detail / list */
+        .ach-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+            margin-top: 4px;
+        }
+        .ach-cell {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 14px 8px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .ach-cell.locked { opacity: 0.4; }
+        .ach-cell .ic {
+            width: 50px; height: 50px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            font-size: 18px;
+            margin: 0 auto 8px;
+        }
+        .ach-cell .nm { font-size: 11px; font-weight: 600; line-height: 1.3; }
+        .ach-cell .rar { font-size: 10px; color: var(--ink-3); margin-top: 3px; }
+
+        /* Search input */
+        .search-box {
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 12px;
+        }
+        .search-box i { color: var(--ink-3); }
+        .search-box input {
+            border: none; outline: none;
+            flex: 1; font-family: inherit; font-size: 14px;
+            background: transparent;
+            color: var(--ink);
+        }
+
+        /* Modal */
+        .modal-back {
+            position: absolute; inset: 0;
+            background: rgba(0,0,0,0.45);
+            display: none;
+            align-items: flex-end;
+            z-index: 50;
+        }
+        .modal-back.show { display: flex; }
+        .modal {
+            background: var(--bg);
+            border-radius: 24px 24px 0 0;
+            width: 100%;
+            padding: 8px 20px 28px;
+            animation: slideUp .25s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .modal-handle {
+            width: 36px; height: 4px;
+            background: var(--ink-3);
+            border-radius: 100px;
+            margin: 8px auto 16px;
+            opacity: 0.4;
+        }
+        .modal h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; }
+        .modal p { font-size: 13px; color: var(--ink-2); margin-bottom: 16px; line-height: 1.5; }
+        .modal input, .modal textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 12px;
+            background: var(--surface);
+            outline: none;
+            color: var(--ink);
+        }
+        .modal input:focus { border-color: var(--ink); }
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-actions .btn { flex: 1; padding: 13px; }
+
+        /* toast */
+        .toast {
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-200%);
+            background: var(--ink);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            z-index: 100;
+            transition: transform .3s ease;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: var(--accent); }
+
+        /* badge color helpers */
+        .bg-red { background: linear-gradient(135deg,#e74c3c,#c0392b); }
+        .bg-blue { background: linear-gradient(135deg,#3b82f6,#1e40af); }
+        .bg-purple { background: linear-gradient(135deg,#8b5cf6,#6d28d9); }
+        .bg-pink { background: linear-gradient(135deg,#ec4899,#be185d); }
+        .bg-green { background: linear-gradient(135deg,#10b981,#047857); }
+        .bg-yellow { background: linear-gradient(135deg,#f59e0b,#d97706); }
+        .bg-cyan { background: linear-gradient(135deg,#06b6d4,#0e7490); }
+        .bg-dark { background: linear-gradient(135deg,#374151,#111827); }
+        .bg-orange { background: linear-gradient(135deg,#ff5b1f,#ff8e5e); }
+
+        .gift-quick {
+            cursor: pointer;
+            transition: transform .15s;
+        }
+        .gift-quick:active { transform: scale(0.94); }
+        .gift-card {
+            background: var(--surface);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex; align-items: center; gap: 14px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            border: 2px solid transparent;
+            transition: border-color .15s;
+        }
+        .gift-card.selected { border-color: var(--ink); }
+        .gift-card .gc-ic {
+            width: 48px; height: 48px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 18px; flex-shrink: 0;
+        }
+        .gift-card .gc-info { flex: 1; min-width: 0; }
+        .gift-card .gc-nm { font-size: 14px; font-weight: 600; }
+        .gift-card .gc-dur { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+        .gift-card .gc-price { font-size: 15px; font-weight: 700; }
+        .gift-recipient {
+            display: flex; align-items: center; gap: 12px;
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .gift-recipient.selected { border-color: var(--ink); }
+        .gift-recipient .gr-av {
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 700; font-size: 14px;
+            flex-shrink: 0;
+        }
+        .gift-recipient .gr-nm { font-size: 14px; font-weight: 500; flex: 1; }
+        .gift-recipient i.check { color: var(--ink); font-size: 14px; opacity: 0; }
+        .gift-recipient.selected i.check { opacity: 1; }
+        .dur-seg {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            background: #faf9f5;
+            border-radius: 12px;
+            padding: 4px; gap: 2px;
+            margin-top: 10px;
+        }
+        .dur-seg button {
+            background: transparent; border: none;
+            padding: 10px 4px;
+            font-size: 12px; font-weight: 500;
+            color: var(--ink-2);
+            border-radius: 9px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .dur-seg button.active {
+            background: var(--surface);
+            color: var(--ink);
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .gift-summary {
+            background: linear-gradient(135deg, #15140f, #2a2620);
+            color: white;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 12px;
+        }
+        .gift-summary .gs-row {
+            display: flex; justify-content: space-between;
+            font-size: 13px;
+            padding: 6px 0;
+            color: rgba(255,255,255,0.7);
+        }
+        .gift-summary .gs-row.total {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 8px; padding-top: 12px;
+            color: white;
+            font-size: 16px; font-weight: 700;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--ink-3);
+            font-size: 13px;
+        }
+        .empty i { font-size: 30px; color: var(--line); margin-bottom: 12px; display: block; }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <div class="status-bar">
+            <span>9:41</span>
+            <span class="right"><i class="fa-solid fa-signal"></i><i class="fa-solid fa-wifi"></i><i class="fa-solid fa-battery-full"></i></span>
+        </div>
+
+        <div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastText">Готово</span></div>
+
+        <!-- ============ MY PROFILE ============ -->
+        <div class="screen active" id="screen-profile">
+            <div class="top-bar">
+                <h1>Профиль</h1>
+                <div style="display:flex;gap:8px;">
+                    <div class="icon-btn" onclick="navigate('notifications')"><i class="fa-regular fa-bell"></i></div>
+                    <div class="icon-btn" onclick="navigate('settings')"><i class="fa-solid fa-gear"></i></div>
+                </div>
+            </div>
+
+            <div class="scroll">
+                <!-- HEAD -->
+                <div class="profile-head">
+                    <div class="head-top">
+                        <div class="avatar" onclick="openModal('avatar')">
+                            АК
+                            <div class="edit-pill"><i class="fa-solid fa-camera"></i></div>
+                        </div>
+                        <div class="head-info">
+                            <div class="name-row" onclick="openModal('name')">
+                                <span class="name" id="userName">Алексей Кравцов</span>
+                                <i class="fa-solid fa-pen"></i>
+                            </div>
+                            <div class="email-row">
+                                <span>a.kravtsov@mail.ru</span>
+                                <i class="fa-solid fa-circle-check verified" title="Email подтверждён"></i>
+                            </div>
+                            <div class="bday-row" onclick="openModal('bday')" id="bdayRow">
+                                <i class="fa-solid fa-cake-candles"></i>
+                                <span id="bdayText">Добавить дату рождения · +10 баллов</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="level-row" onclick="navigate('achievements')">
+                        <div class="level-info">
+                            <div class="lvl-title">Экономист 3-го уровня</div>
+                            <div class="lvl-sub">До «Магистра подписок» — 320 XP</div>
+                        </div>
+                        <div class="points" onclick="event.stopPropagation(); navigate('shop')">
+                            <div class="num">2 480</div>
+                            <div class="lbl">баллов</div>
+                        </div>
+                    </div>
+                    <div class="progress"><div style="width: 64%"></div></div>
+                    <div class="progress-meta"><span>Уровень 3</span><span>Уровень 4</span></div>
+
+                    <div class="head-actions">
+                        <button class="btn btn-primary" onclick="navigate('shop')">
+                            <i class="fa-solid fa-gift"></i> Магазин наград
+                        </button>
+                        <button class="btn btn-secondary" onclick="navigate('referral')">
+                            <i class="fa-solid fa-share-nodes"></i> Пригласить
+                        </button>
+                    </div>
+
+                    <div class="counters">
+                        <div class="counter" onclick="navigate('friends')">
+                            <i class="fa-solid fa-user-group"></i>
+                            <div><div class="num">24</div><div class="lbl">друзей</div></div>
+                        </div>
+                        <div class="counter" onclick="navigate('friends', 'followers')">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <div><div class="num">8</div><div class="lbl">подписчиков</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRIVACY -->
+                <div class="card">
+                    <h2>Приватность</h2>
+                    <div class="priv-row">
+                        <div class="priv-title">Кто видит мои подписки</div>
+                        <div class="seg" data-priv="subs">
+                            <button onclick="setSeg(this)"><i class="fa-solid fa-lock"></i>Только я</button>
+                            <button class="active" onclick="setSeg(this)"><i class="fa-solid fa-user-group"></i>Друзья</button>
+                            <button onclick="setSeg(this)"><i class="fa-solid fa-globe"></i>Все</button>
+                        </div>
+                    </div>
+                    <div class="priv-row">
+                        <div class="priv-title">Кто видит мои достижения</div>
+                        <div class="seg" data-priv="ach">
+                            <button onclick="setSeg(this)"><i class="fa-solid fa-lock"></i>Только я</button>
+                            <button onclick="setSeg(this)"><i class="fa-solid fa-user-group"></i>Друзья</button>
+                            <button class="active" onclick="setSeg(this)"><i class="fa-solid fa-globe"></i>Все</button>
+                        </div>
+                    </div>
+                    <div class="toggle-row" style="border-top:1px solid var(--line); margin-top: 12px;">
+                        <div>
+                            <div class="lbl">Показывать мои баллы</div>
+                            <div class="sub">Видны другим в вашем профиле</div>
+                        </div>
+                        <div class="switch on" onclick="toggleSwitch(this)"></div>
+                    </div>
+                    <div class="toggle-row">
+                        <div>
+                            <div class="lbl">Прогресс челленджа</div>
+                            <div class="sub">Друзья смогут видеть ваш прогресс</div>
+                        </div>
+                        <div class="switch on" onclick="toggleSwitch(this)"></div>
+                    </div>
+                </div>
+
+                <!-- ACHIEVEMENTS -->
+                <div class="card">
+                    <h2>Достижения <span class="link" onclick="navigate('achievements')">Все</span></h2>
+                    <div class="ach-scroll">
+                        <div class="ach" onclick="openAchDetail('Экономный')">
+                            <div class="ach-ic bg-yellow"><i class="fa-solid fa-piggy-bank"></i></div>
+                            <div class="ach-nm">Экономный</div>
+                        </div>
+                        <div class="ach" onclick="openAchDetail('Меломан')">
+                            <div class="ach-ic bg-purple"><i class="fa-solid fa-headphones"></i></div>
+                            <div class="ach-nm">Меломан</div>
+                        </div>
+                        <div class="ach" onclick="openAchDetail('Киноман')">
+                            <div class="ach-ic bg-red"><i class="fa-solid fa-clapperboard"></i></div>
+                            <div class="ach-nm">Киноман</div>
+                        </div>
+                        <div class="ach" onclick="openAchDetail('Социальный')">
+                            <div class="ach-ic bg-blue"><i class="fa-solid fa-users"></i></div>
+                            <div class="ach-nm">Социальный</div>
+                        </div>
+                        <div class="ach" onclick="openAchDetail('Стратег')">
+                            <div class="ach-ic bg-cyan"><i class="fa-solid fa-chess-knight"></i></div>
+                            <div class="ach-nm">Стратег</div>
+                        </div>
+                    </div>
+                    <div class="challenge" onclick="navigate('challenge')">
+                        <div class="ch-top"><i class="fa-solid fa-fire"></i> Активный челлендж · 12 дней до конца</div>
+                        <div class="ch-name">Сэкономить 5 000 ₽ за ноябрь</div>
+                        <div class="ch-prog"><div></div></div>
+                        <div class="ch-meta"><span>3 250 ₽ из 5 000 ₽</span><span>65%</span></div>
+                    </div>
+                </div>
+
+                <!-- FRIENDS -->
+                <div class="card">
+                    <h2>Друзья <span class="link" onclick="navigate('friends')">Все 24</span></h2>
+                    <div class="friends-strip">
+                        <div class="fr" onclick="openFriendProfile('Мария')"><div class="fr-av bg-pink">МС</div><div class="fr-nm">Мария</div></div>
+                        <div class="fr" onclick="openFriendProfile('Иван')"><div class="fr-av bg-blue">ИП</div><div class="fr-nm">Иван</div></div>
+                        <div class="fr" onclick="openFriendProfile('Ольга')"><div class="fr-av bg-purple">ОВ</div><div class="fr-nm">Ольга</div></div>
+                        <div class="fr" onclick="openFriendProfile('Дмитрий')"><div class="fr-av bg-green">ДК</div><div class="fr-nm">Дмитрий</div></div>
+                        <div class="fr" onclick="openFriendProfile('Анна')"><div class="fr-av bg-orange">АН</div><div class="fr-nm">Анна</div></div>
+                    </div>
+                    <div style="display:flex; gap: 10px; margin-top: 16px;">
+                        <button class="btn btn-ghost" style="flex:1" onclick="openModal('search')"><i class="fa-solid fa-magnifying-glass"></i> Поиск</button>
+                        <button class="btn btn-secondary" style="flex:1" onclick="invite()"><i class="fa-solid fa-share"></i> Пригласить</button>
+                    </div>
+                </div>
+
+                <!-- GIFT SUBSCRIPTION -->
+                <div class="card">
+                    <h2>Подарить подписку <span class="link" onclick="navigate('gift')">Открыть</span></h2>
+                    <p class="muted" style="margin-top:6px; line-height:1.5;">Оплатите месяц любимого сервиса для друга — отличный способ поздравить и заработать <b style="color:var(--accent);">+50 баллов</b>.</p>
+                    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px;">
+                        <div class="gift-quick" onclick="openGiftFor('Spotify Premium', 299, 'bg-green', 'fa-music')">
+                            <div class="sub-icon bg-green" style="width:48px; height:48px; border-radius:14px; margin: 0 auto;"><i class="fa-solid fa-music"></i></div>
+                            <div style="font-size:11px; text-align:center; margin-top:6px; color:var(--ink-2);">Spotify</div>
+                        </div>
+                        <div class="gift-quick" onclick="openGiftFor('Netflix', 799, 'bg-red', 'fa-film')">
+                            <div class="sub-icon bg-red" style="width:48px; height:48px; border-radius:14px; margin: 0 auto;"><i class="fa-solid fa-film"></i></div>
+                            <div style="font-size:11px; text-align:center; margin-top:6px; color:var(--ink-2);">Netflix</div>
+                        </div>
+                        <div class="gift-quick" onclick="openGiftFor('YouTube Premium', 449, 'bg-red', 'fa-youtube', true)">
+                            <div class="sub-icon bg-red" style="width:48px; height:48px; border-radius:14px; margin: 0 auto;"><i class="fa-brands fa-youtube"></i></div>
+                            <div style="font-size:11px; text-align:center; margin-top:6px; color:var(--ink-2);">YouTube</div>
+                        </div>
+                        <div class="gift-quick" onclick="navigate('gift')">
+                            <div class="sub-icon" style="background:#faf9f5; color:var(--ink-2); width:48px; height:48px; border-radius:14px; margin: 0 auto;"><i class="fa-solid fa-ellipsis"></i></div>
+                            <div style="font-size:11px; text-align:center; margin-top:6px; color:var(--ink-2);">Все</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="navigate('gift')"><i class="fa-solid fa-gift"></i> Подарить подписку</button>
+                </div>
+
+                <!-- REFERRAL -->
+                <div class="card">
+                    <h2>Реферальная программа</h2>
+                    <div class="ref-code" onclick="copyCode()">
+                        <div>
+                            <div class="micro">Ваш код</div>
+                            <div class="code-val">SUBHUB-7QX3</div>
+                        </div>
+                        <i class="fa-regular fa-copy" style="color:var(--ink-2);"></i>
+                    </div>
+                    <div class="ref-stats">
+                        <div class="ref-stat"><div class="num">7</div><div class="lbl">приглашено</div></div>
+                        <div class="ref-stat"><div class="num">3</div><div class="lbl">платящих</div></div>
+                        <div class="ref-stat"><div class="num">450</div><div class="lbl">бонусов</div></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ============ FRIENDS LIST ============ -->
+        <div class="screen" id="screen-friends">
+            <div class="sub-header">
+                <div class="icon-btn" onclick="navigate('profile')"><i class="fa-solid fa-arrow-left"></i></div>
+                <h1 style="flex:1;">Друзья</h1>
+                <div class="icon-btn" onclick="openModal('search')"><i class="fa-solid fa-magnifying-glass"></i></div>
+            </div>
+            <div class="scroll">
+                <div class="seg-tabs" id="friendTabs">
+                    <button class="active" onclick="setFriendTab(this,'all')">Друзья <span class="badge">24</span></button>
+                    <button onclick="setFriendTab(this,'followers')">Подписчики <span class="badge">8</span></button>
+                    <button onclick="setFriendTab(this,'requests')">Заявки <span class="badge">3</span></button>
+                </div>
+                <div id="friendsList"></div>
+            </div>
+        </div>
+
+        <!-- ============ FRIEND PROFILE ============ -->
+        <div class="screen" id="screen-friend">
+            <div class="sub-header">
+                <div class="icon-btn" onclick="navigate('friends')"><i class="fa-solid fa-arrow-left"></i></div>
+                <h1 style="flex:1;" id="friendTitle">Профиль</h1>
+                <div class="icon-btn" onclick="toast('Открыто меню')"><i class="fa-solid fa-ellipsis"></i></div>
+            </div>
+            <div class="scroll" id="friendBody"></div>
+        </div>
+
+        <!-- ============ ACHIEVEMENTS ============ -->
+        <div class="screen" id="screen-achievements">
+            <div class="sub-header">
+                <div class="icon-btn" onclick="navigate('profile')"><i class="fa-solid fa-arrow-left"></i></div>
+                <div style="flex:1;">
+                    <h1 id="achTitle">Все достижения</h1>
+                    <div class="sub-sub" id="achSub">12 из 30 получено</div>
+                </div>
+            </div>
+            <div class="scroll">
+                <div class="seg-tabs" style="margin-bottom:14px;">
+                    <button class="active" onclick="setAchTab(this,'all')">Все</button>
+                    <button onclick="setAchTab(this,'unlocked')">Получены</button>
+                    <button onclick="setAchTab(this,'secret')">Секретные</button>
+                </div>
+                <div class="ach-grid" id="achGrid"></div>
+            </div>
+        </div>
+
+        <!-- ============ CHALLENGE ============ -->
+        <div class="screen" id="screen-challenge">
+            <div class="sub-header">
+                <div class="icon-btn" onclick="navigate('profile')"><i class="fa-solid fa-arrow-left"></i></div>
+                <h1 style="flex:1;">Активный челлендж</h1>
+            </div>
+            <div class="scroll">
+                <div class="card" style="background: linear-gradient(135deg, #15140f, #2a2620); color: white;">
+                    <div style="font-size:11px; color:#ffb288; text-transform:uppercase; letter-spacing:0.08em; font-weight:600;"><i class="fa-solid fa-fire"></i> 12 дней до конца</div>
+                    <div style="font-size:22px; font-weight:700; margin-top:10px; letter-spacing:-0.02em;">Сэкономить 5 000 ₽ за ноябрь</div>
+                    <div style="font-size:13px; opacity:0.7; margin-top:8px; line-height:1.5;">Откажитесь от ненужных подписок и отслеживайте экономию. Награда — 500 баллов и достижение «Финансовый стратег».</div>
+                    <div style="height:8px; background: rgba(255,255,255,0.15); border-radius:100px; margin-top:18px; overflow:hidden;"><div style="height:100%; width:65%; background:var(--accent); border-radius:100px;"></div></div>
+                    <div style="display:flex; justify-content:space-between; font-size:13px; margin-top:10px;"><span>3 250 ₽ из 5 000 ₽</span><span style="font-weight:700;">65%</span></div>
+                </div>
+                <div class="card">
+                    <h2>Условия</h2>
+                    <div class="setting" style="cursor:default;"><div class="s-ic" style="background:var(--good-soft); color:var(--good);"><i class="fa-solid fa-check"></i></div><div class="s-tx"><div class="nm">Отменить ≥ 1 подписки</div><div class="sub">Выполнено: Apple Music</div></div></div>
+                    <div class="setting" style="cursor:default;"><div class="s-ic"><i class="fa-solid fa-hourglass-half"></i></div><div class="s-tx"><div class="nm">Сэкономить 5 000 ₽</div><div class="sub">Прогресс 3 250 ₽</div></div></div>
+                    <div class="setting" style="cursor:default;"><div class="s-ic"><i class="fa-solid fa-gift"></i></div><div class="s-tx"><div class="nm">Награда</div><div class="sub">500 баллов + ачивка «Стратег»</div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SUBSCRIPTIONS ============ -->
+        <div class="screen" id="screen-subscriptions">
+            <div class="sub-header">
+                <div class="icon-btn" onclick="navigate('profile')"><i class="fa-solid fa-arrow-left"></i></div>
+                <h1 style="flex:1;">Управление подписками</h1>
+                <div class="icon-btn" onclick="toast('Добавление подписки')"><i class="fa-solid fa-plus"></i></div>
+            </div>
+            <div class="scroll">
+                <div class="card">
+                    <div class="sub-item"><div class="sub-icon bg-red"><i class="fa-solid fa-film"></i></div><div class="sub-info"><div class="nm">Netflix</div><div class="dt">Активна · 14 ноября</div></div><div class="sub-amt">799 ₽</div></div>
+                    <div class="sub-item"><div class="sub-icon bg-green"><i class="fa-solid fa-music"></i></div><div class="sub-info"><div class="nm">Spotify Premium</div><div class="dt">Активна · 22 ноября</div></div><div class="sub-amt">299 ₽</div></div>
+                    <div class="sub-item"><div class="sub-icon bg-red"><i class="fa-brands fa-youtube"></i></div><div class="sub-info"><div class="nm">YouTube Premium</div><div class="dt">Активна · 3 декабря</div></div><div class="sub-amt">449 ₽</div></div>
+                    <div class="sub-item"><div class="sub-icon bg-dark"><i class="fa-brands fa-apple"></i></div><div class="sub-info"><div class="nm">iCloud+</div><div class="dt">Активна · 8 декабря</div></div><div class="sub-amt">149 ₽</div></div>
+                    <div class="sub-item"><div class="sub-icon bg-cyan"><i class="fa-solid fa-cloud"></i></div><div class="sub-info"><div class="nm">Yandex 360</div><div class="dt">Активна · 15 декабря</div></div><div class="sub-amt">199 ₽</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SHOP ============ -->
+        <div class="screen" id="screen-shop">
+            <div class="sub-header">
+                <div class="icon-btn" onclick="navigate('profile')"><i class="fa-solid fa-arrow-left"></i></div>
+                <div style="flex:1;"><h1>Магазин наград</h1><div class="sub-sub">Доступно: 2 480 баллов</div></div>
+            </div>
+            <div class="scroll">
+                <div class="card"><div class="sub-item" style="cursor:pointer;" onclick="redeem('Скидка 10%')"><div class="sub-icon bg-orange"><i class="fa-solid fa-percent"></i></div><div class="sub-info"><div class="nm">Скидка 10% на любую подписку</div><div class="dt">500 баллов</div></div><button class="pill-btn primary">Купить</button></div></div>
+                <div class="card"><div class="sub-item" style="cursor:pointer;" onclick="redeem('1 месяц Spotify')"><div class="sub-icon bg-green"><i class="fa-solid fa-music"></i></div><div class="sub-info"><div class="nm">1 месяц Spotify бесплатно</div><div class="dt">1 200 баллов</div></div><button class="pill-btn primary">Купить</button></div></div>
+                <div class="card"><div class="sub-item" style="cursor:pointer;" onclick="redeem('Премиум аккаунт')"><div class="sub-icon bg-purple"><i class="fa-solid fa-crown"></i></div><div class="sub-info"><div class="nm">Премиум SubHub на месяц</div><div class="dt">2 000 баллов</div></div><button class="pill-btn primary">Купить</button></div></div>
+            </div>
+        </div>
+
+        <!-- ============ FINANCE ============ -->
+        <div class="screen" id="screen-finance">
+            <div class="sub-header">
+                <div class="icon-btn" onclick="navigate('profile')"><i class="fa-solid fa-arrow-left"></i></div>
+                <h1 style="flex:1;">Финансовая аналитика</h1>
+            </div>
+            <div class="scroll">
+                <div class="card"><h2>Расходы по месяцам</h2>
+                    <div style="display:flex; gap:8px; align-items:flex-end; height:120px; margin-top:18px;">
+                        <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;"><div style="width:100%; height:50%; background:var(--line); border-radius:6px 6px 0 0;"></div><span class="micro">Сен</span></div>
+                        <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;"><div style="width:100%; height:75%; background:var(--line); border-radius:6px 6px 0 0;"></div><span class="micro">Окт</span></div>
+                        <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;"><div style="width:100%; height:90%; background:var(--accent); border-radius:6px 6px 0 0;"></div><span class="micro" style="color:var(--accent);">Ноя</span></div>
+                    </div>
+                </div>
+                <div class="card"><h2>Сводка</h2>
+                    <div class="setting" style="cursor:default;"><div class="s-ic"><i class="fa-solid fa-wallet"></i></div><div class="s-tx"><div class="nm">Всего за всё время</div><div class="sub">42 580 ₽</div></div></div>
+                    <div class="setting" style="cursor:default;"><div class="s-ic" style="background:var(--good-soft); color:var(--good);"><i class="fa-solid fa-arrow-trend-down"></i></div><div class="s-tx"><div class="nm">Сэкономлено</div><div class="sub" style="color:var(--good); font-weight:600;">8 230 ₽</div></div></div>
+                    <div class="setting" style="cursor:default;"><div class="s-ic"><i class="fa-solid fa-chart-line"></i></div><div class="s-tx"><div class="nm">Среднее в месяц</div><div class="sub">1 547 ₽</div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ REFERRAL ============ -->
+        <div class="screen" id="screen-referral">
+            <div class="sub-header">
+                <div class="icon-btn" onclick="navigate('profile')"><i class="fa-solid fa-arrow-left"></i></div>
+                <h1 style="flex:1;">Реферальная программа</h1>
+            </div>
+            <div class="scroll">
+                <div class="card" style="text-align:center;">
+                    <div style="font-size:50px; color:var(--accent); margin: 8px 0 12px;"><i class="fa-solid fa-gift"></i></div>
+                    <h2 style="display:block; font-size:18px;">Приглашайте друзей</h2>
+                    <p class="muted" style="margin-top:6px; line-height:1.5;">Получайте 100 баллов за каждого друга, который установит SubHub и оформит подписку</p>
+                    <div class="ref-code" onclick="copyCode()" style="margin-top:18px;">
+                        <div><div class="micro">Ваш код</div><div class="code-val">SUBHUB-7QX3</div></div>
+                        <i class="fa-regular fa-copy" style="color:var(--ink-2);"></i>
+                    </div>
+                    <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="invite()"><i class="fa-solid fa-share-nodes"></i> Поделиться ссылкой</button>
+                </div>
+                <div class="card">
+                    <h2>Статистика</h2>
+                    <div class="ref-stats" style="margin-top:14px;">
+                        <div class="ref-stat"><div class="num">7</div><div class="lbl">приглашено</div></div>
+                        <div class="ref-stat"><div class="num">3</div><div class="lbl">платящих</div></div>
+                        <div class="ref-stat"><div class="num">450</div><div class="lbl">бонусов</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SETTINGS ============ -->
+        <div class="screen" id="screen-settings">
+            <div class="sub-header">
+                <div class="icon-btn" onclick="navigate('profile')"><i class="fa-solid fa-arrow-left"></i></div>
+                <h1 style="flex:1;">Настройки</h1>
+            </div>
+            <div class="scroll">
+                <div class="card">
+                    <h2>Уведомления</h2>
+                    <div class="toggle-row"><div><div class="lbl">Push-уведомления</div><div class="sub">На устройство</div></div><div class="switch on" onclick="toggleSwitch(this)"></div></div>
+                    <div class="toggle-row"><div><div class="lbl">Email-рассылка</div><div class="sub">Раз в неделю</div></div><div class="switch" onclick="toggleSwitch(this)"></div></div>
+                    <div class="toggle-row"><div><div class="lbl">Напоминания о списании</div><div class="sub">За 2 дня</div></div><div class="switch on" onclick="toggleSwitch(this)"></div></div>
+                </div>
+                <div class="card">
+                    <h2>Способы оплаты</h2>
+                    <div class="setting"><div class="s-ic bg-blue" style="color:white;"><i class="fa-brands fa-cc-visa"></i></div><div class="s-tx"><div class="nm">Visa •• 4271</div><div class="sub">Основная</div></div><i class="chev fa-solid fa-chevron-right"></i></div>
+                    <div class="setting"><div class="s-ic"><i class="fa-brands fa-bitcoin"></i></div><div class="s-tx"><div class="nm">Криптокошелёк</div><div class="sub">USDT TRC20</div></div><i class="chev fa-solid fa-chevron-right"></i></div>
+                    <div class="setting" onclick="toast('Добавление карты')"><div class="s-ic"><i class="fa-solid fa-plus"></i></div><div class="s-tx"><div class="nm">Добавить способ</div></div><i class="chev fa-solid fa-chevron-right"></i></div>
+                </div>
+                <div class="card">
+                    <h2>Безопасность</h2>
+                    <div class="setting" onclick="openModal('password')"><div class="s-ic"><i class="fa-solid fa-key"></i></div><div class="s-tx"><div class="nm">Сменить пароль</div></div><i class="chev fa-solid fa-chevron-right"></i></div>
+                    <div class="toggle-row"><div><div class="lbl">Двухфакторная аутентификация</div><div class="sub">Через SMS</div></div><div class="switch" onclick="toggleSwitch(this)"></div></div>
+                    <div class="setting" onclick="toast('Файл готовится')"><div class="s-ic"><i class="fa-solid fa-download"></i></div><div class="s-tx"><div class="nm">Экспорт моих данных</div><div class="sub">JSON / CSV</div></div><i class="chev fa-solid fa-chevron-right"></i></div>
+                </div>
+                <div class="card">
+                    <div class="setting danger" onclick="openModal('logout')"><div class="s-ic"><i class="fa-solid fa-right-from-bracket"></i></div><div class="s-tx"><div class="nm">Выйти из аккаунта</div></div></div>
+                    <div class="setting danger" onclick="openModal('delete')"><div class="s-ic" style="background:#fde0dc; color:#c0392b;"><i class="fa-solid fa-trash"></i></div><div class="s-tx"><div class="nm">Удалить аккаунт</div><div class="sub">Отложенное удаление через 30 дней</div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ HELP ============ -->
+        <div class="screen" id="screen-help">
+            <div class="sub-header">
+                <div class="icon-btn" onclick="navigate('profile')"><i class="fa-solid fa-arrow-left"></i></div>
+                <h1 style="flex:1;">Помощь</h1>
+            </div>
+            <div class="scroll">
+                <div class="card">
+                    <div class="setting" onclick="toast('Открытие FAQ')"><div class="s-ic"><i class="fa-regular fa-circle-question"></i></div><div class="s-tx"><div class="nm">FAQ</div><div class="sub">Часто задаваемые вопросы</div></div><i class="chev fa-solid fa-chevron-right"></i></div>
+                    <div class="setting" onclick="toast('Открытие чата')"><div class="s-ic"><i class="fa-regular fa-comment"></i></div><div class="s-tx"><div class="nm">Чат с поддержкой</div><div class="sub">Среднее время ответа: 5 мин</div></div><i class="chev fa-solid fa-chevron-right"></i></div>
+                    <div class="setting" onclick="toast('Открытие почты')"><div class="s-ic"><i class="fa-regular fa-envelope"></i></div><div class="s-tx"><div class="nm">Email поддержки</div><div class="sub">support@subhub.app</div></div><i class="chev fa-solid fa-chevron-right"></i></div>
+                </div>
+                <div class="card">
+                    <h2>Полезное</h2>
+                    <div class="setting" onclick="toast('Открыто')"><div class="s-ic"><i class="fa-solid fa-shield-halved"></i></div><div class="s-tx"><div class="nm">Условия использования</div></div><i class="chev fa-solid fa-chevron-right"></i></div>
+                    <div class="setting" onclick="toast('Открыто')"><div class="s-ic"><i class="fa-solid fa-file-lines"></i></div><div class="s-tx"><div class="nm">Политика конфиденциальности</div></div><i class="chev fa-solid fa-chevron-right"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ GIFT SUBSCRIPTION ============ -->
+        <div class="screen" id="screen-gift">
+            <div class="sub-header">
+                <div class="icon-btn" onclick="navigate('profile')"><i class="fa-solid fa-arrow-left"></i></div>
+                <div style="flex:1;">
+                    <h1>Подарить подписку</h1>
+                    <div class="sub-sub">Выберите сервис, получателя и срок</div>
+                </div>
+            </div>
+            <div class="scroll">
+                <div class="card">
+                    <h2>1. Выберите сервис</h2>
+                    <div id="giftServices" style="margin-top:14px;"></div>
+                </div>
+
+                <div class="card">
+                    <h2>2. Кому подарок</h2>
+                    <div id="giftRecipients" style="margin-top:14px;"></div>
+                    <button class="btn btn-ghost" style="width:100%; margin-top:6px;" onclick="openModal('giftEmail')"><i class="fa-solid fa-envelope"></i> Отправить по email</button>
+                </div>
+
+                <div class="card">
+                    <h2>3. Срок подписки</h2>
+                    <div class="dur-seg" id="giftDuration">
+                        <button class="active" onclick="setGiftDuration(this, 1)">1 месяц</button>
+                        <button onclick="setGiftDuration(this, 3)">3 месяца <span style="font-size:9px; color:var(--accent); display:block; margin-top:2px;">−5%</span></button>
+                        <button onclick="setGiftDuration(this, 12)">1 год <span style="font-size:9px; color:var(--accent); display:block; margin-top:2px;">−15%</span></button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>4. Сообщение (опционально)</h2>
+                    <textarea id="giftMessage" placeholder="С днём рождения! Наслаждайся 🎁" maxlength="200" style="width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:12px; font-family:inherit; font-size:14px; margin-top:12px; outline:none; background:#faf9f5; color:var(--ink); resize:none; min-height:70px;"></textarea>
+                </div>
+
+                <div class="gift-summary" id="giftSummary">
+                    <div class="gs-row"><span>Сервис</span><span id="sumService" style="color:white;">—</span></div>
+                    <div class="gs-row"><span>Получатель</span><span id="sumRecipient" style="color:white;">—</span></div>
+                    <div class="gs-row"><span>Срок</span><span id="sumDuration" style="color:white;">1 месяц</span></div>
+                    <div class="gs-row total"><span>Итого</span><span id="sumTotal">—</span></div>
+                </div>
+
+                <button class="btn btn-primary" style="width:100%; padding:16px; font-size:14px;" id="giftSendBtn" onclick="sendGift()"><i class="fa-solid fa-gift"></i> Оформить подарок</button>
+                <p class="muted" style="text-align:center; margin-top:10px; font-size:12px;">+50 баллов после оплаты</p>
+            </div>
+        </div>
+
+        <!-- ============ NOTIFICATIONS ============ -->
+        <div class="screen" id="screen-notifications">
+            <div class="sub-header">
+                <div class="icon-btn" onclick="navigate('profile')"><i class="fa-solid fa-arrow-left"></i></div>
+                <h1 style="flex:1;">Уведомления</h1>
+            </div>
+            <div class="scroll">
+                <div class="card">
+                    <div class="sub-item" style="cursor:pointer;"><div class="sub-icon bg-orange"><i class="fa-solid fa-trophy"></i></div><div class="sub-info"><div class="nm">Мария поздравила вас!</div><div class="dt">С достижением «Меломан» · 5 мин назад</div></div></div>
+                    <div class="sub-item" style="cursor:pointer;"><div class="sub-icon bg-blue"><i class="fa-solid fa-user-plus"></i></div><div class="sub-info"><div class="nm">Иван хочет добавить в друзья</div><div class="dt">2 часа назад</div></div></div>
+                    <div class="sub-item" style="cursor:pointer;"><div class="sub-icon bg-yellow"><i class="fa-solid fa-bell"></i></div><div class="sub-info"><div class="nm">Списание Netflix через 2 дня</div><div class="dt">799 ₽ · сегодня</div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABBAR -->
+        <div class="tabbar">
+            <div class="tab" onclick="toast('Главная')"><i class="fa-solid fa-house"></i><span>Главная</span></div>
+            <div class="tab" onclick="toast('Подписки')"><i class="fa-solid fa-rectangle-list"></i><span>Подписки</span></div>
+            <div class="tab" onclick="toast('Аналитика')"><i class="fa-solid fa-chart-pie"></i><span>Аналитика</span></div>
+            <div class="tab" onclick="toast('Друзья')"><i class="fa-solid fa-users"></i><span>Друзья</span></div>
+            <div class="tab active" onclick="navigate('profile')"><i class="fa-solid fa-user"></i><span>Профиль</span></div>
+        </div>
+
+        <!-- MODAL -->
+        <div class="modal-back" id="modal" onclick="if(event.target.id==='modal') closeModal()">
+            <div class="modal" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+    // ===== Navigation =====
+    const screens = ['profile','friends','friend','achievements','challenge','subscriptions','shop','finance','referral','settings','help','notifications','gift'];
+    function navigate(name, param) {
+        screens.forEach(s => document.getElementById('screen-'+s).classList.remove('active'));
+        const el = document.getElementById('screen-'+name);
+        if (el) el.classList.add('active');
+        document.querySelector('.scroll')?.scrollTo(0,0);
+        if (name === 'friends') renderFriends(param || 'all');
+        if (name === 'achievements') renderAchievements();
+        if (name === 'gift') renderGift();
+    }
+
+    // ===== Toast =====
+    let toastTimer;
+    function toast(text, icon = 'fa-circle-check') {
+        const t = document.getElementById('toast');
+        document.getElementById('toastText').textContent = text;
+        t.querySelector('i').className = 'fa-solid ' + icon;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // ===== Privacy segments =====
+    function setSeg(btn) {
+        btn.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        toast('Настройка сохранена');
+    }
+    function toggleSwitch(el) {
+        el.classList.toggle('on');
+        toast(el.classList.contains('on') ? 'Включено' : 'Выключено');
+    }
+
+    // ===== Subscription visibility cycle =====
+    const visStates = [
+        { ic: 'fa-globe', label: 'Видна всем' },
+        { ic: 'fa-user-group', label: 'Только друзьям' },
+        { ic: 'fa-lock', label: 'Только мне' }
+    ];
+    function cycleVis(el) {
+        const i = el.querySelector('i');
+        let cur = visStates.findIndex(s => i.classList.contains(s.ic));
+        cur = (cur + 1) % visStates.length;
+        i.className = 'fa-solid ' + visStates[cur].ic;
+        toast(visStates[cur].label);
+    }
+
+    // ===== Modals =====
+    function openModal(type) {
+        const body = document.getElementById('modalBody');
+        let html = '<div class="modal-handle"></div>';
+        if (type === 'avatar') {
+            html += '<h3>Сменить фото</h3><p>Выберите источник для нового изображения профиля.</p>';
+            html += '<div class="setting" onclick="closeModal(); toast(\'Открытие галереи\')"><div class="s-ic"><i class="fa-regular fa-image"></i></div><div class="s-tx"><div class="nm">Из галереи</div></div></div>';
+            html += '<div class="setting" onclick="closeModal(); toast(\'Открытие камеры\')"><div class="s-ic"><i class="fa-solid fa-camera"></i></div><div class="s-tx"><div class="nm">Сделать фото</div></div></div>';
+            html += '<div class="setting" onclick="closeModal(); toast(\'Аватар удалён\')"><div class="s-ic" style="background:#fde0dc; color:#c0392b;"><i class="fa-solid fa-trash"></i></div><div class="s-tx"><div class="nm" style="color:#c0392b;">Удалить</div></div></div>';
+        } else if (type === 'name') {
+            html += '<h3>Изменить имя</h3><input type="text" id="nameInput" value="Алексей Кравцов" placeholder="Ваше имя">';
+            html += '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-primary" onclick="saveName()">Сохранить</button></div>';
+        } else if (type === 'bday') {
+            html += '<h3>Дата рождения</h3><p>За добавление даты рождения вы получите <b style="color:var(--accent);">+10 баллов</b> единоразово.</p><input type="date" id="bdayInput">';
+            html += '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-primary" onclick="saveBday()">Сохранить</button></div>';
+        } else if (type === 'search') {
+            html += '<h3>Поиск друзей</h3><p>Введите имя, email или телефон.</p><input type="text" id="searchInput" placeholder="Например, ivan@mail.ru">';
+            html += '<div id="searchResults"></div>';
+            html += '<button class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="doSearch()">Найти</button>';
+        } else if (type === 'password') {
+            html += '<h3>Сменить пароль</h3><input type="password" placeholder="Текущий пароль"><input type="password" placeholder="Новый пароль"><input type="password" placeholder="Повторите пароль">';
+            html += '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-primary" onclick="closeModal(); toast(\'Пароль изменён\')">Сохранить</button></div>';
+        } else if (type === 'logout') {
+            html += '<h3>Выйти из аккаунта?</h3><p>Вы сможете войти снова в любой момент.</p>';
+            html += '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-primary" onclick="closeModal(); toast(\'Вы вышли\', \'fa-right-from-bracket\')">Выйти</button></div>';
+        } else if (type === 'delete') {
+            html += '<h3 style="color:#c0392b;">Удалить аккаунт?</h3><p>Аккаунт будет удалён через <b>30 дней</b>. До этого момента вы сможете восстановить его, войдя снова.</p>';
+            html += '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-primary" style="background:#c0392b;" onclick="closeModal(); toast(\'Аккаунт будет удалён\')">Удалить</button></div>';
+        } else if (type === 'giftEmail') {
+            html += '<h3>Подарок по email</h3><p>Получатель получит письмо со ссылкой для активации подарка.</p><input type="email" id="giftEmailInput" placeholder="friend@example.com">';
+            html += '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-primary" onclick="saveGiftEmail()">Добавить</button></div>';
+        } else if (type === 'addFriend') {
+            html += '<h3>Добавить в друзья?</h3><p>Заявка будет отправлена пользователю. После подтверждения вы сможете видеть друг друга.</p>';
+            html += '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-primary" onclick="closeModal(); toast(\'Заявка отправлена\', \'fa-paper-plane\')">Отправить</button></div>';
+        }
+        body.innerHTML = html;
+        document.getElementById('modal').classList.add('show');
+    }
+    function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+    function saveName() {
+        const v = document.getElementById('nameInput').value.trim();
+        if (v) { document.getElementById('userName').textContent = v; toast('Имя сохранено'); }
+        closeModal();
+    }
+    function saveGiftEmail() {
+        const v = document.getElementById('giftEmailInput').value.trim();
+        if (!v) { toast('Введите email', 'fa-circle-exclamation'); return; }
+        const initials = v.charAt(0).toUpperCase();
+        giftState.recipient = { n: v, i: initials, c: 'bg-blue' };
+        closeModal();
+        renderGift();
+        toast('Получатель добавлен');
+    }
+    function saveBday() {
+        const v = document.getElementById('bdayInput').value;
+        if (v) {
+            const d = new Date(v);
+            const fmt = d.toLocaleDateString('ru-RU');
+            document.getElementById('bdayText').textContent = fmt + ' · +10 баллов получено!';
+            toast('+10 баллов начислено!', 'fa-star');
+        }
+        closeModal();
+    }
+    function doSearch() {
+        const v = document.getElementById('searchInput').value.trim();
+        const res = document.getElementById('searchResults');
+        if (!v) { res.innerHTML = ''; return; }
+        res.innerHTML = `
+            <div class="friend-card" style="background:#faf9f5; margin-top:12px; margin-bottom:8px;">
+                <div class="av bg-blue">${v.charAt(0).toUpperCase()}</div>
+                <div class="info"><div class="nm">${v}</div><div class="meta">Найден пользователь</div></div>
+                <button class="pill-btn primary" onclick="closeModal(); toast('Заявка отправлена', 'fa-paper-plane')">Добавить</button>
+            </div>`;
+    }
+
+    // ===== Friends list =====
+    const friendsData = {
+        all: [
+            {n:'Мария Соколова', i:'МС', c:'bg-pink', m:'Уровень 4 · 3 общие подписки'},
+            {n:'Иван Петров', i:'ИП', c:'bg-blue', m:'Уровень 2 · 1 общая подписка'},
+            {n:'Ольга Васильева', i:'ОВ', c:'bg-purple', m:'Уровень 5 · 2 общие подписки'},
+            {n:'Дмитрий Козлов', i:'ДК', c:'bg-green', m:'Уровень 3 · 4 общие подписки'},
+            {n:'Анна Новикова', i:'АН', c:'bg-orange', m:'Уровень 4'},
+            {n:'Сергей Морозов', i:'СМ', c:'bg-cyan', m:'Уровень 1'},
+        ],
+        followers: [
+            {n:'Кирилл Орлов', i:'КО', c:'bg-yellow', m:'Подписан на вас'},
+            {n:'Юлия Лебедева', i:'ЮЛ', c:'bg-pink', m:'Подписан на вас'},
+        ],
+        requests: [
+            {n:'Никита Волков', i:'НВ', c:'bg-blue', m:'Хочет добавить вас', req: true},
+            {n:'Татьяна Зайцева', i:'ТЗ', c:'bg-purple', m:'Хочет добавить вас', req: true},
+        ]
+    };
+    function renderFriends(tab) {
+        // set active tab visually
+        const tabs = document.querySelectorAll('#friendTabs button');
+        const tabIdx = {all:0, followers:1, requests:2}[tab];
+        tabs.forEach((t,i) => t.classList.toggle('active', i === tabIdx));
+        const list = friendsData[tab];
+        const c = document.getElementById('friendsList');
+        c.innerHTML = list.map(f => `
+            <div class="friend-card">
+                <div class="av ${f.c}">${f.i}</div>
+                <div class="info" onclick="openFriendProfile('${f.n.split(' ')[0]}')">
+                    <div class="nm">${f.n}</div>
+                    <div class="meta">${f.m}</div>
+                </div>
+                ${f.req ? `
+                    <div style="display:flex; gap:6px;">
+                        <button class="pill-btn accent" onclick="toast('Заявка принята')"><i class="fa-solid fa-check"></i></button>
+                        <button class="pill-btn" onclick="toast('Заявка отклонена')"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                ` : `<button class="pill-btn" onclick="toast('Открыто меню')"><i class="fa-solid fa-ellipsis"></i></button>`}
+            </div>
+        `).join('');
+    }
+    function setFriendTab(btn, tab) { renderFriends(tab); }
+
+    // ===== Friend profile =====
+    function openFriendProfile(name) {
+        const colorMap = {'Мария':'bg-pink','Иван':'bg-blue','Ольга':'bg-purple','Дмитрий':'bg-green','Анна':'bg-orange'};
+        const initMap = {'Мария':'МС','Иван':'ИП','Ольга':'ОВ','Дмитрий':'ДК','Анна':'АН'};
+        const col = colorMap[name] || 'bg-blue';
+        const ini = initMap[name] || name.substring(0,2).toUpperCase();
+        document.getElementById('friendTitle').textContent = name;
+        const body = document.getElementById('friendBody');
+        body.innerHTML = `
+            <div class="profile-head">
+                <div class="head-top">
+                    <div class="avatar ${col}" style="background: var(--accent);">${ini}</div>
+                    <div class="head-info">
+                        <div class="name-row" style="cursor:default;"><span class="name">${name} Соколова</span></div>
+                        <div class="email-row"><i class="fa-solid fa-cake-candles"></i> 28 лет</div>
+                        <div class="bday-row" style="cursor:default;"><i class="fa-solid fa-trophy"></i> Экономист 4-го уровня</div>
+                    </div>
+                </div>
+                <div class="head-actions">
+                    <button class="btn btn-primary" onclick="toast('Открытие чата')"><i class="fa-regular fa-message"></i> Сообщение</button>
+                    <button class="btn btn-secondary" onclick="toast('Меню действий')"><i class="fa-solid fa-user-check"></i> В друзьях</button>
+                </div>
+                <div class="counters">
+                    <div class="counter"><i class="fa-solid fa-user-group"></i><div><div class="num">42</div><div class="lbl">друзей</div></div></div>
+                    <div class="counter"><i class="fa-solid fa-star"></i><div><div class="num">3 120</div><div class="lbl">баллов</div></div></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Подписки</h2>
+                <div class="sub-item"><div class="sub-icon bg-red"><i class="fa-solid fa-film"></i></div><div class="sub-info"><div class="nm">Netflix</div><div class="dt">Общая подписка</div></div><i class="fa-solid fa-check" style="color:var(--good);"></i></div>
+                <div class="sub-item"><div class="sub-icon bg-green"><i class="fa-solid fa-music"></i></div><div class="sub-info"><div class="nm">Spotify Premium</div><div class="dt">Общая подписка</div></div><i class="fa-solid fa-check" style="color:var(--good);"></i></div>
+                <div class="sub-item"><div class="sub-icon bg-purple"><i class="fa-solid fa-book"></i></div><div class="sub-info"><div class="nm">Bookmate</div><div class="dt">Только у ${name}</div></div></div>
+                <button class="btn btn-ghost" style="width:100%; margin-top:12px;" onclick="toast('Сравнение подписок')"><i class="fa-solid fa-code-compare"></i> Сравнить подписки</button>
+            </div>
+
+            <div class="card">
+                <h2>Достижения <span class="link" onclick="navigate('achievements'); document.getElementById('achTitle').textContent='Достижения ${name}'; document.getElementById('achSub').textContent='18 из 30 получено'">Все 18</span></h2>
+                <div class="ach-scroll">
+                    <div class="ach"><div class="ach-ic bg-yellow"><i class="fa-solid fa-piggy-bank"></i></div><div class="ach-nm">Экономный</div><button class="pill-btn" style="margin-top:6px; padding:4px 8px; font-size:10px;" onclick="toast('Поздравление отправлено!', 'fa-star')"><i class="fa-solid fa-star"></i></button></div>
+                    <div class="ach"><div class="ach-ic bg-purple"><i class="fa-solid fa-headphones"></i></div><div class="ach-nm">Меломан</div><button class="pill-btn" style="margin-top:6px; padding:4px 8px; font-size:10px;" onclick="toast('Поздравление отправлено!', 'fa-star')"><i class="fa-solid fa-star"></i></button></div>
+                    <div class="ach"><div class="ach-ic bg-cyan"><i class="fa-solid fa-chess-knight"></i></div><div class="ach-nm">Стратег</div><button class="pill-btn" style="margin-top:6px; padding:4px 8px; font-size:10px;" onclick="toast('Поздравление отправлено!', 'fa-star')"><i class="fa-solid fa-star"></i></button></div>
+                    <div class="ach"><div class="ach-ic bg-pink"><i class="fa-solid fa-heart"></i></div><div class="ach-nm">Любимчик</div><button class="pill-btn" style="margin-top:6px; padding:4px 8px; font-size:10px;" onclick="toast('Поздравление отправлено!', 'fa-star')"><i class="fa-solid fa-star"></i></button></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Общие друзья</h2>
+                <div class="friends-strip">
+                    <div class="fr"><div class="fr-av bg-blue">ИП</div><div class="fr-nm">Иван</div></div>
+                    <div class="fr"><div class="fr-av bg-green">ДК</div><div class="fr-nm">Дмитрий</div></div>
+                    <div class="fr"><div class="fr-av bg-orange">АН</div><div class="fr-nm">Анна</div></div>
+                </div>
+            </div>
+        `;
+        navigate('friend');
+    }
+
+    // ===== Achievements grid =====
+    const allAch = [
+        {n:'Экономный', ic:'fa-piggy-bank', c:'bg-yellow', r:'Обычное', u:true},
+        {n:'Меломан', ic:'fa-headphones', c:'bg-purple', r:'Обычное', u:true},
+        {n:'Киноман', ic:'fa-clapperboard', c:'bg-red', r:'Обычное', u:true},
+        {n:'Социальный', ic:'fa-users', c:'bg-blue', r:'Редкое', u:true},
+        {n:'Стратег', ic:'fa-chess-knight', c:'bg-cyan', r:'Редкое', u:true},
+        {n:'Книголюб', ic:'fa-book', c:'bg-green', r:'Обычное', u:true},
+        {n:'Геймер', ic:'fa-gamepad', c:'bg-pink', r:'Редкое', u:false},
+        {n:'Магнат', ic:'fa-crown', c:'bg-yellow', r:'Эпичное', u:false},
+        {n:'Легенда', ic:'fa-star', c:'bg-orange', r:'Легендарное', u:false},
+        {n:'?', ic:'fa-question', c:'bg-dark', r:'Секретное', u:false},
+        {n:'?', ic:'fa-question', c:'bg-dark', r:'Секретное', u:false},
+        {n:'?', ic:'fa-question', c:'bg-dark', r:'Секретное', u:false},
+    ];
+    function renderAchievements() {
+        const g = document.getElementById('achGrid');
+        g.innerHTML = allAch.map(a => `
+            <div class="ach-cell ${a.u ? '' : 'locked'}" onclick="${a.u ? `openAchDetail('${a.n}')` : `toast('Достижение ещё не получено')`}">
+                <div class="ic ${a.c}"><i class="fa-solid ${a.ic}"></i></div>
+                <div class="nm">${a.n}</div>
+                <div class="rar">${a.r}</div>
+            </div>`).join('');
+    }
+    function setAchTab(btn, tab) {
+        btn.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        toast('Фильтр: ' + btn.textContent);
+    }
+    function openAchDetail(name) {
+        const body = document.getElementById('modalBody');
+        body.innerHTML = `
+            <div class="modal-handle"></div>
+            <div style="text-align:center; padding: 12px 0 6px;">
+                <div style="width:80px; height:80px; border-radius:24px; background:linear-gradient(135deg,#ff5b1f,#ff8e5e); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; color:white; font-size:32px;"><i class="fa-solid fa-trophy"></i></div>
+                <h3>${name}</h3>
+                <p style="margin-top:6px;">Получено 12 ноября 2024 · Редкое</p>
+                <p style="text-align:left; background:#faf9f5; padding:14px; border-radius:14px; margin-top:14px;">Сэкономьте 5 000 ₽ на отменённых подписках за один месяц. Молодец, продолжайте в том же духе!</p>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal()">Закрыть</button>
+                <button class="btn btn-primary" onclick="closeModal(); toast('Поделиться достижением')"><i class="fa-solid fa-share-nodes"></i> Поделиться</button>
+            </div>`;
+        document.getElementById('modal').classList.add('show');
+    }
+
+    function openSubDetail(name) {
+        const body = document.getElementById('modalBody');
+        body.innerHTML = `
+            <div class="modal-handle"></div>
+            <h3>${name}</h3>
+            <p>Детали подписки и переход во внешний сервис управления.</p>
+            <div class="setting" style="cursor:default;"><div class="s-ic"><i class="fa-solid fa-calendar"></i></div><div class="s-tx"><div class="nm">Следующее списание</div><div class="sub">14 ноября</div></div></div>
+            <div class="setting" style="cursor:default;"><div class="s-ic"><i class="fa-solid fa-ruble-sign"></i></div><div class="s-tx"><div class="nm">Сумма</div><div class="sub">799 ₽ / мес</div></div></div>
+            <div class="modal-actions" style="margin-top:14px;">
+                <button class="btn btn-ghost" onclick="closeModal()">Закрыть</button>
+                <button class="btn btn-primary" onclick="closeModal(); toast('Открытие сервиса')">Подробнее</button>
+            </div>`;
+        document.getElementById('modal').classList.add('show');
+    }
+
+    function copyCode() {
+        navigator.clipboard?.writeText('SUBHUB-7QX3').catch(()=>{});
+        toast('Код скопирован', 'fa-copy');
+    }
+    function invite() {
+        if (navigator.share) {
+            navigator.share({title:'SubHub', text:'Присоединяйся! Код: SUBHUB-7QX3', url:'https://subhub.app'}).catch(()=>{});
+        }
+        toast('Ссылка готова к отправке', 'fa-share-nodes');
+    }
+    function redeem(name) { toast('Куплено: ' + name, 'fa-gift'); }
+
+    // ===== Gift subscription =====
+    const giftServices = [
+        {n:'Spotify Premium', p:299, c:'bg-green', i:'fa-solid fa-music'},
+        {n:'Netflix', p:799, c:'bg-red', i:'fa-solid fa-film'},
+        {n:'YouTube Premium', p:449, c:'bg-red', i:'fa-brands fa-youtube'},
+        {n:'Apple Music', p:199, c:'bg-dark', i:'fa-brands fa-apple'},
+        {n:'Bookmate', p:299, c:'bg-purple', i:'fa-solid fa-book'},
+        {n:'Yandex Plus', p:399, c:'bg-yellow', i:'fa-solid fa-y'},
+    ];
+    const giftFriends = [
+        {n:'Мария Соколова', i:'МС', c:'bg-pink'},
+        {n:'Иван Петров', i:'ИП', c:'bg-blue'},
+        {n:'Ольга Васильева', i:'ОВ', c:'bg-purple'},
+        {n:'Дмитрий Козлов', i:'ДК', c:'bg-green'},
+        {n:'Анна Новикова', i:'АН', c:'bg-orange'},
+    ];
+    let giftState = { service: null, recipient: null, months: 1 };
+
+    function renderGift() {
+        const s = document.getElementById('giftServices');
+        s.innerHTML = giftServices.map((srv, idx) => `
+            <div class="gift-card ${giftState.service && giftState.service.n === srv.n ? 'selected' : ''}" onclick="selectGiftService(${idx})">
+                <div class="gc-ic ${srv.c}"><i class="${srv.i}"></i></div>
+                <div class="gc-info">
+                    <div class="gc-nm">${srv.n}</div>
+                    <div class="gc-dur">от ${srv.p} ₽ / мес</div>
+                </div>
+                <div class="gc-price">${srv.p} ₽</div>
+            </div>`).join('');
+
+        const r = document.getElementById('giftRecipients');
+        r.innerHTML = giftFriends.map((f, idx) => `
+            <div class="gift-recipient ${giftState.recipient && giftState.recipient.n === f.n ? 'selected' : ''}" onclick="selectGiftRecipient(${idx})">
+                <div class="gr-av ${f.c}">${f.i}</div>
+                <div class="gr-nm">${f.n}</div>
+                <i class="check fa-solid fa-circle-check"></i>
+            </div>`).join('');
+        updateGiftSummary();
+    }
+    function selectGiftService(idx) {
+        giftState.service = giftServices[idx];
+        renderGift();
+    }
+    function selectGiftRecipient(idx) {
+        giftState.recipient = giftFriends[idx];
+        renderGift();
+    }
+    function setGiftDuration(btn, months) {
+        btn.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        giftState.months = months;
+        updateGiftSummary();
+    }
+    function updateGiftSummary() {
+        document.getElementById('sumService').textContent = giftState.service ? giftState.service.n : '—';
+        document.getElementById('sumRecipient').textContent = giftState.recipient ? giftState.recipient.n : '—';
+        const m = giftState.months;
+        document.getElementById('sumDuration').textContent = m === 1 ? '1 месяц' : (m === 3 ? '3 месяца' : '1 год');
+        let total = '—';
+        if (giftState.service) {
+            const discount = m === 3 ? 0.95 : (m === 12 ? 0.85 : 1);
+            total = Math.round(giftState.service.p * m * discount).toLocaleString('ru-RU') + ' ₽';
+        }
+        document.getElementById('sumTotal').textContent = total;
+    }
+    function openGiftFor(name, price, color, icon, isBrand) {
+        giftState.service = { n: name, p: price, c: color, i: (isBrand ? 'fa-brands ' : 'fa-solid ') + icon };
+        navigate('gift');
+    }
+    function sendGift() {
+        if (!giftState.service) { toast('Выберите сервис', 'fa-circle-exclamation'); return; }
+        if (!giftState.recipient) { toast('Выберите получателя', 'fa-circle-exclamation'); return; }
+        const body = document.getElementById('modalBody');
+        body.innerHTML = `
+            <div class="modal-handle"></div>
+            <div style="text-align:center; padding: 12px 0 6px;">
+                <div style="width:80px; height:80px; border-radius:24px; background:linear-gradient(135deg,#ff5b1f,#ff8e5e); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; color:white; font-size:32px;"><i class="fa-solid fa-gift"></i></div>
+                <h3>Подарок отправлен!</h3>
+                <p style="margin-top:6px;">${giftState.recipient.n} получит уведомление о вашем подарке: <b>${giftState.service.n}</b>. Вам начислено <b style="color:var(--accent);">+50 баллов</b>.</p>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" style="flex:1;" onclick="closeModal(); navigate('profile')">Готово</button>
+            </div>`;
+        document.getElementById('modal').classList.add('show');
+        giftState = { service: null, recipient: null, months: 1 };
+    }
+    </script>
+</body>
+</html>
